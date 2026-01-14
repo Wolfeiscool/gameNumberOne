@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Aim Trainer</title>
+	<style>
+		body {
+			margin: 0;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			height: 100vh;
+			background-color: #f0f0f0;
+			font-family: Arial, sans-serif;
+		}
+
+		#gameArea {
+			width: 800px;
+			height: 600px;
+			background-color: #fff;
+			border: 2px solid #333;
+			position: relative;
+			overflow: hidden;
+		}
+
+		.target {
+			width: 50px;
+			height: 50px;
+			background-color: red;
+			border-radius: 50%;
+			position: absolute;
+			cursor: pointer;
+		}
+
+		#score {
+			position: absolute;
+			top: 10px;
+			left: 10px;
+			font-size: 24px;
+		}
+
+		#timer {
+			position: absolute;
+			top: 10px;
+			right: 10px;
+			font-size: 24px;
+		}
+	</style>
+</head>
+
+<body>
+	<div id="gameArea">
+		<div id="score">Score: 0</div>
+		<div id="timer">Time: 30</div>
+	</div>
+
+	<!-- External audio source -->
+	<audio id="popSound" src="https://www.soundjay.com/button/beep-07.wav"></audio>
+
+	<script>
+		const gameArea = document.getElementById('gameArea');
+        const scoreDisplay = document.getElementById('score');
+        const timerDisplay = document.getElementById('timer');
+        const popSound = document.getElementById('popSound'); // Audio element
+        let score = 0;
+        let timeLeft = 30;
+
+        // Start the game
+        function startGame() {
+            spawnTarget();
+            const timer = setInterval(() => {
+                timeLeft--;
+                timerDisplay.textContent = `Time: ${timeLeft}`;
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    alert(`Game Over! Final Score: ${score}`);
+                    resetGame();
+                }
+            }, 1000);
+        }
+
+        // Spawn a new target
+        function spawnTarget() {
+            const target = document.createElement('div');
+            target.classList.add('target');
+            const maxX = gameArea.offsetWidth - 50;
+            const maxY = gameArea.offsetHeight - 50;
+            const randomX = Math.floor(Math.random() * maxX);
+            const randomY = Math.floor(Math.random() * maxY);
+            target.style.left = `${randomX}px`;
+            target.style.top = `${randomY}px`;
+
+            target.addEventListener('click', () => {
+                score++;
+                scoreDisplay.textContent = `Score: ${score}`;
+                gameArea.removeChild(target);
+                popSound.play(); // Play the pop sound
+                if (timeLeft > 0) spawnTarget();
+            });
+
+            gameArea.appendChild(target);
+        }
+
+        // Reset the game
+        function resetGame() {
+            score = 0;
+            timeLeft = 30;
+            scoreDisplay.textContent = `Score: ${score}`;
+            timerDisplay.textContent = `Time: ${timeLeft}`;
+            while (gameArea.getElementsByClassName('target').length > 0) {
+                gameArea.removeChild(gameArea.getElementsByClassName('target')[0]);
+            }
+            startGame();
+        }
+
+        // Start the game when the page loads
+        startGame();
+	</script>
+</body>
+
+</html>
